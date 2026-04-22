@@ -1,0 +1,1327 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bank Operations Copilot – Enterprise Readiness Review</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,800;1,9..144,400&family=JetBrains+Mono:wght@400;600&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0B1220;
+    --navy: #12274A;
+    --blue: #1E56A0;
+    --accent: #00A6B6;
+    --gold: #D4A017;
+    --cream: #F7F3EA;
+    --paper: #FDFBF5;
+    --line: #D8CFB8;
+    --muted: #6B7280;
+    --red: #B91C1C;
+    --green: #0F766E;
+    --orange: #C2410C;
+    --purple: #5B21B6;
+    --ok: #047857;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { background: #1a1a1a; font-family: 'Inter', sans-serif; color: var(--ink); }
+  
+  body {
+    display: flex; flex-direction: column; align-items: center;
+    padding: 30px 20px; gap: 28px;
+  }
+
+  .slide {
+    width: 1280px; height: 720px;
+    background: var(--paper);
+    box-shadow: 0 30px 80px rgba(0,0,0,.35), 0 10px 30px rgba(0,0,0,.25);
+    position: relative;
+    overflow: hidden;
+    border-radius: 2px;
+  }
+
+  /* Decorative noise overlay */
+  .slide::after {
+    content: "";
+    position: absolute; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.4'/%3E%3C/svg%3E");
+    opacity: 0.04; pointer-events: none; mix-blend-mode: multiply;
+  }
+
+  /* ─────────── typography ─────────── */
+  .display { font-family: 'Fraunces', serif; font-weight: 800; letter-spacing: -0.02em; line-height: 0.95; }
+  .display-sub { font-family: 'Fraunces', serif; font-weight: 400; font-style: italic; letter-spacing: -0.01em; }
+  .mono { font-family: 'JetBrains Mono', monospace; font-weight: 600; letter-spacing: 0.04em; }
+
+  /* ─────────── shared parts ─────────── */
+  .corner-marks { position: absolute; inset: 24px; pointer-events: none; }
+  .corner-marks::before, .corner-marks::after,
+  .corner-marks > span::before, .corner-marks > span::after {
+    content: ""; position: absolute;
+    width: 14px; height: 14px;
+    border-color: var(--ink);
+    border-style: solid;
+    border-width: 0;
+  }
+  .corner-marks::before { top: 0; left: 0; border-top-width: 1px; border-left-width: 1px; }
+  .corner-marks::after  { top: 0; right: 0; border-top-width: 1px; border-right-width: 1px; }
+  .corner-marks > span::before { bottom: 0; left: 0; border-bottom-width: 1px; border-left-width: 1px; }
+  .corner-marks > span::after  { bottom: 0; right: 0; border-bottom-width: 1px; border-right-width: 1px; }
+
+  .doc-meta {
+    position: absolute; top: 40px; left: 50%; transform: translateX(-50%);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; letter-spacing: 0.3em;
+    color: var(--muted); text-transform: uppercase;
+    z-index: 2;
+  }
+  .doc-meta::before, .doc-meta::after {
+    content: "——"; margin: 0 12px; opacity: 0.4;
+  }
+
+  .page-number {
+    position: absolute; bottom: 38px; right: 48px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; color: var(--muted);
+    letter-spacing: 0.2em; z-index: 2;
+  }
+  .page-number .total { opacity: 0.4; }
+
+  .footer-tag {
+    position: absolute; bottom: 38px; left: 48px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; color: var(--muted);
+    letter-spacing: 0.25em; text-transform: uppercase;
+    z-index: 2;
+  }
+
+  /* ═══════════════════════════════════════════════════ */
+  /* SLIDE 1 – COVER */
+  /* ═══════════════════════════════════════════════════ */
+  .cover {
+    background: var(--ink);
+    color: var(--cream);
+    padding: 60px;
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 40px;
+    position: relative;
+  }
+  .cover::before {
+    content: "";
+    position: absolute; top: 0; right: 0; bottom: 0; width: 42%;
+    background: 
+      radial-gradient(ellipse at top right, rgba(212,160,23,.18), transparent 60%),
+      radial-gradient(ellipse at bottom right, rgba(0,166,182,.15), transparent 55%);
+    pointer-events: none;
+  }
+  .cover-left { position: relative; z-index: 2; display: flex; flex-direction: column; justify-content: space-between; }
+  .cover-mark { 
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; letter-spacing: 0.4em;
+    color: var(--gold); text-transform: uppercase;
+  }
+  .cover-mark .bar { display: inline-block; width: 30px; height: 1px; background: var(--gold); vertical-align: middle; margin-right: 14px; }
+  .cover-title {
+    font-size: 112px; line-height: 0.9;
+    margin-top: 40px;
+  }
+  .cover-title span { color: var(--gold); }
+  .cover-subtitle {
+    font-family: 'Fraunces', serif;
+    font-weight: 400; font-style: italic;
+    font-size: 32px; line-height: 1.2;
+    color: var(--cream); opacity: 0.85;
+    margin-top: 24px;
+    max-width: 540px;
+  }
+  .cover-meta {
+    border-top: 1px solid rgba(247,243,234,.2);
+    padding-top: 20px;
+    display: flex; justify-content: space-between;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; letter-spacing: 0.25em;
+    color: rgba(247,243,234,.6);
+    text-transform: uppercase;
+  }
+  .cover-right { position: relative; z-index: 2; display: flex; flex-direction: column; justify-content: center; }
+  .cover-toc {
+    border-left: 1px solid rgba(212,160,23,.4);
+    padding-left: 32px;
+  }
+  .cover-toc-head {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; letter-spacing: 0.3em;
+    color: var(--gold); text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+  .cover-toc-item {
+    display: flex; align-items: baseline; gap: 20px;
+    padding: 14px 0;
+    border-bottom: 1px dotted rgba(247,243,234,.2);
+  }
+  .cover-toc-item:last-child { border-bottom: none; }
+  .cover-toc-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px; color: var(--gold); opacity: 0.7;
+    min-width: 28px;
+  }
+  .cover-toc-title {
+    font-family: 'Fraunces', serif;
+    font-size: 17px; font-weight: 400;
+    color: var(--cream);
+  }
+
+  /* ═══════════════════════════════════════════════════ */
+  /* CONTENT SLIDE STRUCTURE */
+  /* ═══════════════════════════════════════════════════ */
+  .content { padding: 54px 54px 64px; }
+  
+  .slide-head {
+    display: grid; grid-template-columns: auto 1fr auto;
+    align-items: end; gap: 30px;
+    padding-top: 18px;
+    padding-bottom: 24px; margin-bottom: 28px;
+    border-bottom: 1px solid var(--line);
+  }
+  .slide-head-num {
+    font-family: 'Fraunces', serif;
+    font-size: 92px; font-weight: 800;
+    line-height: 0.85; color: var(--ink);
+    letter-spacing: -0.04em;
+    position: relative;
+    white-space: nowrap;
+  }
+  .slide-head-num span {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; font-weight: 400;
+    letter-spacing: 0.3em; color: var(--muted);
+    position: absolute; top: -20px; left: 2px;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .slide-head-title {
+    font-family: 'Fraunces', serif;
+    font-size: 34px; font-weight: 600;
+    line-height: 1.1; letter-spacing: -0.015em;
+    color: var(--ink);
+  }
+  .slide-head-title em {
+    font-style: italic; color: var(--blue); font-weight: 400;
+  }
+  .slide-head-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; letter-spacing: 0.3em;
+    color: var(--muted); text-transform: uppercase;
+    padding: 6px 12px;
+    border: 1px solid var(--line);
+    border-radius: 2px;
+  }
+  .slide-head-tag.accent {
+    color: var(--gold); border-color: var(--gold);
+    background: rgba(212,160,23,0.06);
+  }
+
+  /* ═══════════════════════════════════════════════════ */
+  /* SLIDE 2 – Q1: BÀI TOÁN */
+  /* ═══════════════════════════════════════════════════ */
+  .q1-body {
+    display: grid; grid-template-columns: 1.3fr 1fr;
+    gap: 40px; height: calc(100% - 170px);
+  }
+  .q1-left { display: flex; flex-direction: column; gap: 20px; }
+  .big-stat {
+    font-family: 'Fraunces', serif;
+    font-size: 72px; font-weight: 800;
+    line-height: 1; letter-spacing: -0.03em;
+    color: var(--ink);
+  }
+  .big-stat .unit {
+    font-size: 22px; font-style: italic; font-weight: 400;
+    color: var(--muted); margin-left: 8px;
+  }
+  .stat-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; letter-spacing: 0.25em;
+    color: var(--muted); text-transform: uppercase;
+    margin-top: 6px;
+  }
+  .body-prose {
+    font-family: 'Fraunces', serif;
+    font-size: 17px; line-height: 1.55;
+    color: var(--ink); max-width: 540px;
+  }
+  .body-prose em { color: var(--blue); font-style: italic; }
+  .body-prose strong { font-weight: 600; }
+  
+  .pain-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr);
+    gap: 14px; margin-top: auto;
+  }
+  .pain-card {
+    padding: 16px 18px;
+    border-left: 2px solid var(--red);
+    background: rgba(185,28,28,0.03);
+  }
+  .pain-card .stat {
+    font-family: 'Fraunces', serif;
+    font-size: 28px; font-weight: 800;
+    color: var(--red); line-height: 1;
+  }
+  .pain-card .desc {
+    font-size: 12px; color: var(--ink);
+    line-height: 1.4; margin-top: 6px;
+  }
+
+  .q1-right {
+    background: var(--ink);
+    color: var(--cream);
+    padding: 28px;
+    position: relative;
+    display: flex; flex-direction: column;
+  }
+  .q1-right::before {
+    content: "ANSWER"; 
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; letter-spacing: 0.4em;
+    color: var(--gold); 
+    position: absolute; top: 20px; right: 22px;
+  }
+  .q1-right h3 {
+    font-family: 'Fraunces', serif;
+    font-size: 24px; font-weight: 600;
+    line-height: 1.2;
+    margin-top: 28px; margin-bottom: 16px;
+  }
+  .q1-right h3 span { color: var(--gold); font-style: italic; font-weight: 400; }
+  .q1-right p {
+    font-size: 13px; line-height: 1.55;
+    opacity: 0.85; margin-bottom: 12px;
+  }
+  .kpi-row {
+    margin-top: auto;
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    padding-top: 20px;
+    border-top: 1px solid rgba(247,243,234,0.15);
+  }
+  .kpi {
+    text-align: left;
+  }
+  .kpi-val {
+    font-family: 'Fraunces', serif;
+    font-size: 28px; font-weight: 700;
+    color: var(--gold); line-height: 1;
+  }
+  .kpi-lbl {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px; letter-spacing: 0.2em;
+    opacity: 0.7; text-transform: uppercase;
+    margin-top: 6px;
+  }
+
+  /* ═══════════════════════════════════════════════════ */
+  /* SLIDE 3 – Q2: DEPLOYMENT */
+  /* ═══════════════════════════════════════════════════ */
+  .q2-body { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; height: calc(100% - 170px); }
+  .deploy-card {
+    padding: 24px 22px;
+    background: white;
+    border: 1px solid var(--line);
+    display: flex; flex-direction: column;
+    position: relative;
+  }
+  .deploy-card.chosen {
+    background: var(--ink); color: var(--cream);
+    border: 1px solid var(--ink);
+    transform: translateY(-14px);
+    box-shadow: 0 14px 40px rgba(0,0,0,0.18);
+  }
+  .deploy-card.chosen::before {
+    content: "✓ CHỌN"; 
+    position: absolute; top: -12px; right: 20px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; font-weight: 600; letter-spacing: 0.2em;
+    background: var(--gold); color: var(--ink);
+    padding: 4px 10px;
+  }
+  .deploy-verdict {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--red);
+  }
+  .deploy-card.chosen .deploy-verdict { color: var(--gold); }
+  .deploy-card.warn .deploy-verdict { color: var(--orange); }
+  .deploy-title {
+    font-family: 'Fraunces', serif;
+    font-size: 38px; font-weight: 800;
+    line-height: 1; letter-spacing: -0.02em;
+    margin: 10px 0 8px;
+  }
+  .deploy-subtitle {
+    font-family: 'Fraunces', serif;
+    font-style: italic; font-size: 15px;
+    color: var(--muted);
+    margin-bottom: 18px;
+  }
+  .deploy-card.chosen .deploy-subtitle { color: rgba(247,243,234,0.7); }
+  .deploy-list {
+    list-style: none; font-size: 12px;
+    line-height: 1.55;
+  }
+  .deploy-list li {
+    padding: 6px 0;
+    border-bottom: 1px dotted var(--line);
+    display: flex; gap: 8px;
+  }
+  .deploy-card.chosen .deploy-list li { border-bottom-color: rgba(247,243,234,0.15); }
+  .deploy-list li:last-child { border: none; }
+  .deploy-list .mark {
+    color: var(--green); font-weight: 600; min-width: 16px;
+  }
+  .deploy-list .mark.x { color: var(--red); }
+  .deploy-card.chosen .deploy-list .mark { color: var(--gold); }
+
+  .q2-reason {
+    grid-column: 1 / -1;
+    background: rgba(212,160,23,0.08);
+    border-left: 3px solid var(--gold);
+    padding: 18px 22px;
+    font-family: 'Fraunces', serif;
+    font-size: 15px; line-height: 1.5;
+    margin-top: auto;
+  }
+  .q2-reason strong { font-weight: 600; color: var(--ink); }
+
+  /* ═══════════════════════════════════════════════════ */
+  /* SLIDE 4 – Q3: CONSTRAINTS */
+  /* ═══════════════════════════════════════════════════ */
+  .q3-body {
+    display: flex; flex-direction: column;
+    gap: 12px; height: calc(100% - 170px);
+  }
+  .constraint-row {
+    display: grid;
+    grid-template-columns: 80px 1fr 2.2fr 1.8fr 120px;
+    gap: 20px; align-items: center;
+    padding: 16px 20px;
+    background: white;
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--red);
+  }
+  .constraint-row.high { border-left-color: var(--orange); }
+  .constraint-row.medium { border-left-color: var(--gold); }
+  .constraint-num {
+    font-family: 'Fraunces', serif;
+    font-size: 44px; font-weight: 800;
+    line-height: 1; color: var(--ink);
+    letter-spacing: -0.03em;
+  }
+  .constraint-num span {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px; letter-spacing: 0.2em;
+    color: var(--muted); display: block;
+    margin-top: 4px;
+  }
+  .constraint-name {
+    font-family: 'Fraunces', serif;
+    font-size: 18px; font-weight: 600;
+    line-height: 1.2;
+  }
+  .constraint-name em {
+    display: block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px; letter-spacing: 0.25em;
+    color: var(--muted); font-style: normal;
+    text-transform: uppercase; margin-top: 6px;
+  }
+  .constraint-prob {
+    font-size: 12px; line-height: 1.5;
+    color: var(--ink);
+    padding-left: 16px;
+    border-left: 1px solid var(--line);
+  }
+  .constraint-sol {
+    font-size: 12px; line-height: 1.5;
+    color: var(--ink);
+    padding-left: 16px;
+    border-left: 1px solid var(--line);
+  }
+  .constraint-sol strong { color: var(--green); }
+  .badge {
+    display: inline-block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; font-weight: 600;
+    letter-spacing: 0.2em;
+    padding: 6px 10px;
+    background: var(--red); color: white;
+    justify-self: end;
+  }
+  .badge.high { background: var(--orange); }
+  .badge.medium { background: var(--gold); color: var(--ink); }
+
+  /* ═══════════════════════════════════════════════════ */
+  /* SLIDE 5 – Q4: COST */
+  /* ═══════════════════════════════════════════════════ */
+  .q4-body {
+    display: grid; grid-template-columns: 1fr 1fr 260px;
+    gap: 24px; height: calc(100% - 170px);
+  }
+  .cost-column {
+    display: flex; flex-direction: column;
+  }
+  .cost-column-head {
+    display: flex; justify-content: space-between; align-items: baseline;
+    padding-bottom: 14px;
+    border-bottom: 2px solid var(--ink);
+    margin-bottom: 14px;
+  }
+  .cost-column-head h3 {
+    font-family: 'Fraunces', serif;
+    font-size: 22px; font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .cost-column-head .period {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; letter-spacing: 0.2em;
+    color: var(--muted); text-transform: uppercase;
+  }
+  .cost-line {
+    display: grid; grid-template-columns: 1fr auto;
+    padding: 7px 0;
+    font-size: 12px;
+    border-bottom: 1px dotted var(--line);
+  }
+  .cost-line .name { color: var(--ink); }
+  .cost-line .val {
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 600;
+  }
+  .cost-total {
+    margin-top: auto;
+    padding: 16px 0 0;
+    border-top: 2px solid var(--ink);
+    display: flex; justify-content: space-between; align-items: baseline;
+  }
+  .cost-total .lbl {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; letter-spacing: 0.25em;
+    text-transform: uppercase;
+  }
+  .cost-total .amt {
+    font-family: 'Fraunces', serif;
+    font-size: 40px; font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  .cost-mvp .amt { color: var(--blue); }
+  .cost-growth .amt { color: var(--gold); }
+  .cost-summary {
+    background: var(--ink);
+    color: var(--cream);
+    padding: 24px 20px;
+    display: flex; flex-direction: column;
+    justify-content: space-between;
+  }
+  .cost-summary .meta {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; letter-spacing: 0.3em;
+    color: var(--gold); margin-bottom: 14px;
+  }
+  .cost-summary h4 {
+    font-family: 'Fraunces', serif;
+    font-size: 22px; font-weight: 600;
+    line-height: 1.2;
+  }
+  .cost-summary h4 em { color: var(--gold); font-style: italic; font-weight: 400; }
+  .roi-box {
+    border: 1px dashed rgba(212,160,23,0.4);
+    padding: 16px;
+    margin-top: 20px;
+  }
+  .roi-box .big {
+    font-family: 'Fraunces', serif;
+    font-size: 44px; font-weight: 800;
+    color: var(--gold); line-height: 1;
+    letter-spacing: -0.03em;
+  }
+  .roi-box .small {
+    font-size: 11px; opacity: 0.8;
+    margin-top: 8px; line-height: 1.4;
+  }
+
+  /* ═══════════════════════════════════════════════════ */
+  /* SLIDE 6 – Q5: OPTIMIZATION */
+  /* ═══════════════════════════════════════════════════ */
+  .q5-body {
+    display: flex; flex-direction: column;
+    gap: 14px; height: calc(100% - 170px);
+  }
+  .opt-row {
+    display: grid; grid-template-columns: 70px 1fr 1.3fr 1fr 120px;
+    gap: 22px; align-items: center;
+    padding: 20px 22px;
+    background: white;
+    border: 1px solid var(--line);
+    position: relative;
+  }
+  .opt-row::before {
+    content: ""; position: absolute;
+    left: 0; top: 0; bottom: 0; width: 3px;
+    background: var(--accent);
+  }
+  .opt-row.b::before { background: var(--blue); }
+  .opt-row.c::before { background: var(--gold); }
+  .opt-rank {
+    font-family: 'Fraunces', serif;
+    font-size: 72px; font-weight: 800;
+    line-height: 0.9; letter-spacing: -0.05em;
+    color: var(--ink); font-style: italic;
+  }
+  .opt-name {
+    font-family: 'Fraunces', serif;
+    font-size: 19px; font-weight: 600;
+    line-height: 1.2;
+  }
+  .opt-name em {
+    display: block;
+    font-size: 12px; font-weight: 400;
+    color: var(--muted); margin-top: 6px;
+    font-family: 'Inter', sans-serif; font-style: normal;
+  }
+  .opt-what {
+    font-size: 12px; line-height: 1.5;
+    padding-left: 16px;
+    border-left: 1px solid var(--line);
+  }
+  .opt-tradeoff {
+    font-size: 11.5px; line-height: 1.5;
+    color: var(--muted);
+    padding-left: 16px;
+    border-left: 1px solid var(--line);
+  }
+  .opt-tradeoff strong { color: var(--orange); font-weight: 600; }
+  .opt-save {
+    text-align: right;
+  }
+  .opt-save .pct {
+    font-family: 'Fraunces', serif;
+    font-size: 40px; font-weight: 800;
+    color: var(--green); line-height: 1;
+    letter-spacing: -0.02em;
+  }
+  .opt-save .when {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px; letter-spacing: 0.2em;
+    margin-top: 8px; color: var(--muted);
+    text-transform: uppercase;
+  }
+  .opt-save .when.now { color: var(--green); }
+
+  /* ═══════════════════════════════════════════════════ */
+  /* SLIDE 7 – Q6: RELIABILITY */
+  /* ═══════════════════════════════════════════════════ */
+  .q6-body {
+    display: grid; grid-template-rows: auto 1fr;
+    gap: 20px; height: calc(100% - 170px);
+  }
+  .sla-row {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+  }
+  .sla-box {
+    background: var(--ink); color: var(--cream);
+    padding: 16px 18px;
+    display: flex; justify-content: space-between; align-items: baseline;
+  }
+  .sla-box .val {
+    font-family: 'Fraunces', serif;
+    font-size: 34px; font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--gold); line-height: 1;
+  }
+  .sla-box .lbl {
+    text-align: right;
+  }
+  .sla-box .lbl .name {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+  .sla-box .lbl .sub {
+    font-size: 10px;
+    opacity: 0.6; margin-top: 4px;
+  }
+  .scenarios {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+  .scen {
+    background: white;
+    border: 1px solid var(--line);
+    padding: 20px;
+    display: flex; flex-direction: column;
+    position: relative;
+  }
+  .scen::before {
+    content: attr(data-num);
+    position: absolute; top: 14px; right: 16px;
+    font-family: 'Fraunces', serif;
+    font-size: 64px; font-weight: 800;
+    color: var(--line); line-height: 1;
+    font-style: italic;
+  }
+  .scen-title {
+    font-family: 'Fraunces', serif;
+    font-size: 18px; font-weight: 600;
+    line-height: 1.2;
+    color: var(--red); max-width: 70%;
+  }
+  .scen.b .scen-title { color: var(--orange); }
+  .scen.c .scen-title { color: var(--purple); }
+  .scen-section {
+    margin-top: 14px;
+  }
+  .scen-section:last-child { margin-top: auto; padding-top: 14px; border-top: 1px dotted var(--line); }
+  .scen-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px; letter-spacing: 0.25em;
+    color: var(--muted); text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .scen-text {
+    font-size: 11.5px; line-height: 1.5;
+  }
+
+  /* ═══════════════════════════════════════════════════ */
+  /* SLIDE 8 – Q7: TRACK PHASE 2 */
+  /* ═══════════════════════════════════════════════════ */
+  .q7-body {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 20px; height: calc(100% - 170px);
+  }
+  .track-card {
+    background: white;
+    border: 1px solid var(--line);
+    padding: 28px 24px;
+    display: flex; flex-direction: column;
+    position: relative;
+  }
+  .track-card.pick {
+    background: var(--ink); color: var(--cream);
+    border-color: var(--ink);
+  }
+  .track-card.pick::after {
+    content: "★ START HERE";
+    position: absolute; top: -10px; left: 24px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; font-weight: 600; letter-spacing: 0.2em;
+    background: var(--gold); color: var(--ink);
+    padding: 5px 10px;
+  }
+  .track-letter {
+    font-family: 'Fraunces', serif;
+    font-size: 120px; font-weight: 800;
+    line-height: 0.85; letter-spacing: -0.05em;
+    color: var(--line); font-style: italic;
+    margin-bottom: -10px;
+  }
+  .track-card.pick .track-letter { color: rgba(212,160,23,0.3); }
+  .track-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; letter-spacing: 0.3em;
+    color: var(--muted); text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .track-card.pick .track-label { color: var(--gold); }
+  .track-name {
+    font-family: 'Fraunces', serif;
+    font-size: 26px; font-weight: 700;
+    line-height: 1.1; letter-spacing: -0.02em;
+    margin-bottom: 14px;
+  }
+  .track-stars { color: var(--gold); font-size: 16px; margin-bottom: 14px; letter-spacing: 2px; }
+  .track-desc {
+    font-size: 12.5px; line-height: 1.55;
+    flex: 1;
+  }
+  .track-card.pick .track-desc { opacity: 0.85; }
+  .track-footer {
+    margin-top: 20px; padding-top: 14px;
+    border-top: 1px solid var(--line);
+    display: flex; justify-content: space-between;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px; letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .track-card.pick .track-footer { border-top-color: rgba(247,243,234,0.15); }
+
+  /* ═══════════════════════════════════════════════════ */
+  /* SLIDE 9 – NEXT STEPS / CLOSING */
+  /* ═══════════════════════════════════════════════════ */
+  .closing {
+    background: var(--paper);
+    padding: 60px;
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    gap: 50px;
+  }
+  .closing-left { display: flex; flex-direction: column; justify-content: space-between; }
+  .closing-mark {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; letter-spacing: 0.4em;
+    color: var(--gold); text-transform: uppercase;
+  }
+  .closing-mark .bar { display: inline-block; width: 30px; height: 1px; background: var(--gold); vertical-align: middle; margin-right: 14px; }
+  .closing-title {
+    font-family: 'Fraunces', serif;
+    font-size: 72px; font-weight: 800;
+    line-height: 0.92; letter-spacing: -0.03em;
+    margin-top: 30px; max-width: 540px;
+  }
+  .closing-title em { font-style: italic; color: var(--blue); font-weight: 400; }
+  .closing-prose {
+    font-family: 'Fraunces', serif;
+    font-size: 18px; line-height: 1.5;
+    color: var(--ink); opacity: 0.85;
+    max-width: 480px;
+    margin-top: 24px;
+  }
+  .closing-meta {
+    display: flex; gap: 40px;
+    margin-top: auto;
+    padding-top: 24px;
+    border-top: 1px solid var(--line);
+  }
+  .closing-meta .item .v {
+    font-family: 'Fraunces', serif;
+    font-size: 36px; font-weight: 800;
+    line-height: 1;
+    color: var(--ink);
+  }
+  .closing-meta .item .l {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; letter-spacing: 0.25em;
+    color: var(--muted); text-transform: uppercase;
+    margin-top: 8px;
+  }
+
+  .closing-right {
+    background: var(--ink);
+    color: var(--cream);
+    padding: 34px 30px;
+    margin: -60px -60px -60px 0;
+  }
+  .closing-right-head {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; letter-spacing: 0.3em;
+    color: var(--gold); text-transform: uppercase;
+    margin-bottom: 24px;
+  }
+  .timeline {
+    display: flex; flex-direction: column;
+  }
+  .timeline-item {
+    display: grid; grid-template-columns: 80px 1fr;
+    gap: 16px; padding: 16px 0;
+    border-bottom: 1px dotted rgba(247,243,234,0.15);
+    position: relative;
+  }
+  .timeline-item:last-child { border-bottom: none; }
+  .timeline-week {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; font-weight: 600;
+    letter-spacing: 0.2em;
+    color: var(--gold);
+    padding-top: 3px;
+  }
+  .timeline-action {
+    font-family: 'Fraunces', serif;
+    font-size: 15px; font-weight: 400;
+    line-height: 1.4;
+  }
+  .timeline-action strong { font-weight: 600; color: var(--gold); }
+
+  /* Slide number block bottom */
+  .slide-footer {
+    position: absolute; bottom: 30px; left: 54px; right: 54px;
+    display: flex; justify-content: space-between; align-items: center;
+    z-index: 2;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; letter-spacing: 0.25em;
+    color: var(--muted); text-transform: uppercase;
+  }
+  .slide-footer .left span { color: var(--ink); font-weight: 600; }
+  .slide-footer .dots {
+    flex: 1; height: 1px; margin: 0 20px;
+    background: repeating-linear-gradient(to right, var(--line) 0, var(--line) 2px, transparent 2px, transparent 6px);
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════ -->
+<!-- SLIDE 1 – COVER                         -->
+<!-- ═══════════════════════════════════════ -->
+<div class="slide cover">
+  <div class="cover-left">
+    <div>
+      <div class="cover-mark"><span class="bar"></span>DOSSIER N°015 / AICB-P1</div>
+      <h1 class="display cover-title">Bank<br>Operations<br><span>Copilot.</span></h1>
+      <p class="cover-subtitle">An Enterprise Readiness Review for the deployment of an AI agent in banking operations.</p>
+    </div>
+    <div class="cover-meta">
+      <span>Lab 15 · Phase 1 Final</span>
+      <span>Ngày tổng kết</span>
+      <span>Confidential</span>
+    </div>
+  </div>
+  <div class="cover-right">
+    <div class="cover-toc">
+      <div class="cover-toc-head">— Bảy câu hỏi</div>
+      <div class="cover-toc-item"><span class="cover-toc-num">01</span><span class="cover-toc-title">Bài toán thật sự</span></div>
+      <div class="cover-toc-item"><span class="cover-toc-num">02</span><span class="cover-toc-title">Mô hình triển khai</span></div>
+      <div class="cover-toc-item"><span class="cover-toc-num">03</span><span class="cover-toc-title">Ràng buộc enterprise</span></div>
+      <div class="cover-toc-item"><span class="cover-toc-num">04</span><span class="cover-toc-title">Cost MVP &amp; Growth</span></div>
+      <div class="cover-toc-item"><span class="cover-toc-num">05</span><span class="cover-toc-title">Ba chiến lược tối ưu</span></div>
+      <div class="cover-toc-item"><span class="cover-toc-num">06</span><span class="cover-toc-title">Reliability &amp; vận hành</span></div>
+      <div class="cover-toc-item"><span class="cover-toc-num">07</span><span class="cover-toc-title">Track Phase 2</span></div>
+    </div>
+  </div>
+  <div class="page-number"><span>01</span> / <span class="total">09</span></div>
+</div>
+
+<!-- ═══════════════════════════════════════ -->
+<!-- SLIDE 2 – Q1: BÀI TOÁN THẬT SỰ          -->
+<!-- ═══════════════════════════════════════ -->
+<div class="slide">
+  <div class="corner-marks"><span></span></div>
+  <div class="doc-meta">QUESTION 01 OF 07</div>
+  <div class="content">
+    <div class="slide-head">
+      <div class="slide-head-num"><span>01 / Bài toán</span>01</div>
+      <div class="slide-head-title">Bài toán <em>thật sự</em> mà agent giải quyết là gì?</div>
+      <div class="slide-head-tag">PROBLEM FRAMING</div>
+    </div>
+    
+    <div class="q1-body">
+      <div class="q1-left">
+        <div>
+          <div class="big-stat">15–30<span class="unit">phút / NV / ngày</span></div>
+          <div class="stat-label">Thời gian tra cứu quy định hiện tại</div>
+        </div>
+        
+        <p class="body-prose">
+          Nhân viên ngân hàng hiện phải tra cứu <strong>hơn 500 tài liệu nội bộ phân tán</strong> — quy định tín dụng, KYC checklist, SOP xử lý hồ sơ, công văn NHNN — để trả lời đúng cho khách hàng. Việc tra cứu <em>thủ công</em> dẫn đến sai sót, chậm trễ, và rủi ro pháp lý cho cả compliance officer lẫn ngân hàng.
+        </p>
+        
+        <div class="pain-grid">
+          <div class="pain-card"><div class="stat">500+</div><div class="desc">Tài liệu nội bộ phân tán không có điểm truy cập thống nhất</div></div>
+          <div class="pain-card"><div class="stat">3–6 mo</div><div class="desc">Onboarding NV mới mất 3–6 tháng để thành thạo quy trình</div></div>
+          <div class="pain-card"><div class="stat">~1,150</div><div class="desc">NV cần tra cứu hàng ngày: teller, back-office, compliance</div></div>
+          <div class="pain-card"><div class="stat">High</div><div class="desc">Risk: lỗi KYC dẫn đến phạt NHNN, tổn thất danh tiếng</div></div>
+        </div>
+      </div>
+      
+      <div class="q1-right">
+        <h3>Một <span>copilot</span> cho toàn bộ knowledge base của ngân hàng, có kiểm soát và trích dẫn.</h3>
+        <p>Tra cứu tự nhiên bằng tiếng Việt/Anh. Trả lời trong &lt; 3s kèm nguồn gốc. Cảnh báo khi confidence thấp → buộc human review cho các quyết định high-stakes.</p>
+        <div class="kpi-row">
+          <div class="kpi"><div class="kpi-val">−70%</div><div class="kpi-lbl">lookup time</div></div>
+          <div class="kpi"><div class="kpi-val">2 FTE</div><div class="kpi-lbl">saved / năm</div></div>
+          <div class="kpi"><div class="kpi-val">&lt;1%</div><div class="kpi-lbl">KYC error</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-footer">
+    <div class="left">BOC · Q<span>01</span></div>
+    <div class="dots"></div>
+    <div>02 / 09</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ -->
+<!-- SLIDE 3 – Q2: DEPLOYMENT                -->
+<!-- ═══════════════════════════════════════ -->
+<div class="slide">
+  <div class="corner-marks"><span></span></div>
+  <div class="doc-meta">QUESTION 02 OF 07</div>
+  <div class="content">
+    <div class="slide-head">
+      <div class="slide-head-num"><span>02 / Deployment</span>02</div>
+      <div class="slide-head-title">Nên triển khai theo <em>Cloud, On-prem hay Hybrid?</em></div>
+      <div class="slide-head-tag accent">RECOMMENDED · HYBRID</div>
+    </div>
+
+    <div class="q2-body">
+      <div class="deploy-card">
+        <div class="deploy-verdict">✗ Không phù hợp</div>
+        <div class="deploy-title">Cloud</div>
+        <div class="deploy-subtitle">Public, international</div>
+        <ul class="deploy-list">
+          <li><span class="mark">✓</span>Triển khai nhanh, &lt; 2 tuần</li>
+          <li><span class="mark">✓</span>OpEx thấp ban đầu</li>
+          <li><span class="mark x">✗</span>PII lên cloud nước ngoài</li>
+          <li><span class="mark x">✗</span>Vi phạm NHNN/SBV Circular</li>
+          <li><span class="mark x">✗</span>Phụ thuộc vendor pricing</li>
+        </ul>
+      </div>
+
+      <div class="deploy-card warn">
+        <div class="deploy-verdict">△ Khả thi, tốn kém</div>
+        <div class="deploy-title">On-prem</div>
+        <div class="deploy-subtitle">Full in-house</div>
+        <ul class="deploy-list">
+          <li><span class="mark">✓</span>Dữ liệu hoàn toàn nội bộ</li>
+          <li><span class="mark">✓</span>Audit trail đầy đủ</li>
+          <li><span class="mark">✓</span>Tuân thủ SBV/NHNN</li>
+          <li><span class="mark x">✗</span>CapEx lớn ($80K+)</li>
+          <li><span class="mark x">✗</span>Setup 3–4 tháng, cần infra team</li>
+        </ul>
+      </div>
+
+      <div class="deploy-card chosen">
+        <div class="deploy-verdict">✓ Khuyến nghị</div>
+        <div class="deploy-title">Hybrid</div>
+        <div class="deploy-subtitle">Best of both worlds</div>
+        <ul class="deploy-list">
+          <li><span class="mark">◆</span>LLM inference on-prem</li>
+          <li><span class="mark">◆</span>Monitoring &amp; backup trên cloud</li>
+          <li><span class="mark">◆</span>Dữ liệu PII không rời perimeter</li>
+          <li><span class="mark">◆</span>Go-live trong 6–8 tuần</li>
+          <li><span class="mark">◆</span>Tuân thủ + tối ưu chi phí</li>
+        </ul>
+      </div>
+
+      <div class="q2-reason">
+        <strong>Hai lý do chốt Hybrid:</strong> (1) Tuân thủ pháp lý — LLM inference và PII hoàn toàn on-prem, 100% đáp ứng Thông tư NHNN về bảo mật dữ liệu khách hàng; (2) Tối ưu TCO không đánh đổi bảo mật — on-prem cho inference (amortized CapEx) + cloud cho monitoring/backup (pay-as-you-go), thấp hơn cả full cloud lẫn full on-prem.
+      </div>
+    </div>
+  </div>
+  <div class="slide-footer">
+    <div class="left">BOC · Q<span>02</span></div>
+    <div class="dots"></div>
+    <div>03 / 09</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ -->
+<!-- SLIDE 4 – Q3: CONSTRAINTS               -->
+<!-- ═══════════════════════════════════════ -->
+<div class="slide">
+  <div class="corner-marks"><span></span></div>
+  <div class="doc-meta">QUESTION 03 OF 07</div>
+  <div class="content">
+    <div class="slide-head">
+      <div class="slide-head-num"><span>03 / Constraints</span>03</div>
+      <div class="slide-head-title">Có <em>ràng buộc enterprise</em> nào phải xử lý trước?</div>
+      <div class="slide-head-tag">4 CONSTRAINTS</div>
+    </div>
+
+    <div class="q3-body">
+      <div class="constraint-row">
+        <div class="constraint-num">01<span>CRITICAL</span></div>
+        <div class="constraint-name">Dữ liệu nhạy cảm <em>PII · KYC · tín dụng</em></div>
+        <div class="constraint-prob">KYC, hồ sơ khách hàng, dữ liệu tài chính — tuyệt đối không được rời khỏi perimeter ngân hàng. Vi phạm Thông tư NHNN về an toàn thông tin.</div>
+        <div class="constraint-sol"><strong>→</strong> PII masking layer trước khi vào LLM. LLM inference on-prem. Zero-trust architecture với network segmentation.</div>
+        <div class="badge">CRITICAL</div>
+      </div>
+
+      <div class="constraint-row high">
+        <div class="constraint-num">02<span>HIGH</span></div>
+        <div class="constraint-name">Audit trail <em>immutable, ≥ 5 năm</em></div>
+        <div class="constraint-prob">Mọi query và response phải được lưu trữ để truy xuất cho kiểm toán nội bộ và thanh tra NHNN. Không được xóa/sửa sau khi ghi.</div>
+        <div class="constraint-sol"><strong>→</strong> ELK Stack với WORM storage: log user ID, timestamp, input, output, model version, confidence score.</div>
+        <div class="badge high">HIGH</div>
+      </div>
+
+      <div class="constraint-row high">
+        <div class="constraint-num">03<span>HIGH</span></div>
+        <div class="constraint-name">Giới hạn <em>Public Cloud nước ngoài</em></div>
+        <div class="constraint-prob">NHNN/SBV quy định dữ liệu banking không được lưu trữ trên public cloud quốc tế nếu chưa được chấp thuận.</div>
+        <div class="constraint-sol"><strong>→</strong> Hybrid: chỉ metadata phi-PII và telemetry lên cloud. Raw data và PII hoàn toàn on-prem.</div>
+        <div class="badge high">HIGH</div>
+      </div>
+
+      <div class="constraint-row medium">
+        <div class="constraint-num">04<span>MEDIUM</span></div>
+        <div class="constraint-name">Tích hợp <em>legacy core banking</em></div>
+        <div class="constraint-prob">Core banking T24/Flexcube, CRM, LOS dùng SOAP/XML, không có REST API. Không thể thay thế trong Phase 1.</div>
+        <div class="constraint-sol"><strong>→</strong> API Gateway (Kong) + middleware adapter + Kafka event streaming. Graceful degradation khi legacy down.</div>
+        <div class="badge medium">MEDIUM</div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-footer">
+    <div class="left">BOC · Q<span>03</span></div>
+    <div class="dots"></div>
+    <div>04 / 09</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ -->
+<!-- SLIDE 5 – Q4: COST                      -->
+<!-- ═══════════════════════════════════════ -->
+<div class="slide">
+  <div class="corner-marks"><span></span></div>
+  <div class="doc-meta">QUESTION 04 OF 07</div>
+  <div class="content">
+    <div class="slide-head">
+      <div class="slide-head-num"><span>04 / Cost</span>04</div>
+      <div class="slide-head-title">Cost ở mức <em>MVP và Growth</em> là bao nhiêu?</div>
+      <div class="slide-head-tag">USD · ESTIMATES</div>
+    </div>
+
+    <div class="q4-body">
+      <div class="cost-column cost-mvp">
+        <div class="cost-column-head">
+          <h3>MVP — Tháng 1–3</h3>
+          <span class="period">Initial CapEx</span>
+        </div>
+        <div class="cost-line"><span class="name">On-prem GPU server (A100)</span><span class="val">$15,000</span></div>
+        <div class="cost-line"><span class="name">Mistral-7B fine-tune + LoRA</span><span class="val">$4,500</span></div>
+        <div class="cost-line"><span class="name">Vector DB + RAG pipeline</span><span class="val">$3,000</span></div>
+        <div class="cost-line"><span class="name">Document ingestion &amp; index</span><span class="val">$2,000</span></div>
+        <div class="cost-line"><span class="name">API Gateway + Auth</span><span class="val">$2,500</span></div>
+        <div class="cost-line"><span class="name">Development &amp; integration</span><span class="val">$20,000</span></div>
+        <div class="cost-line"><span class="name">Security audit &amp; pen-test</span><span class="val">$5,500</span></div>
+        <div class="cost-line"><span class="name" style="color:var(--muted)">Monthly OpEx (compute + ops)</span><span class="val" style="color:var(--muted)">$830/mo</span></div>
+        <div class="cost-total">
+          <span class="lbl">Tổng CapEx</span>
+          <span class="amt">~$52.5K</span>
+        </div>
+      </div>
+
+      <div class="cost-column cost-growth">
+        <div class="cost-column-head">
+          <h3>Growth — Tháng 4–12</h3>
+          <span class="period">Scale-up</span>
+        </div>
+        <div class="cost-line"><span class="name">Additional GPU nodes</span><span class="val">$40,000</span></div>
+        <div class="cost-line"><span class="name">RAG optimization &amp; multi-hop</span><span class="val">$12,000</span></div>
+        <div class="cost-line"><span class="name">Core banking integration</span><span class="val">$15,000</span></div>
+        <div class="cost-line"><span class="name">Human review workflow</span><span class="val">$6,000</span></div>
+        <div class="cost-line"><span class="name">Training &amp; change mgmt</span><span class="val">$8,000</span></div>
+        <div class="cost-line"><span class="name">Security &amp; compliance (yr)</span><span class="val">$10,000</span></div>
+        <div class="cost-line"><span class="name">Monitoring (Datadog, yr)</span><span class="val">$4,800</span></div>
+        <div class="cost-line"><span class="name">Contingency (15%)</span><span class="val">$14,370</span></div>
+        <div class="cost-total">
+          <span class="lbl">Tổng Growth</span>
+          <span class="amt">~$110K</span>
+        </div>
+      </div>
+
+      <div class="cost-summary">
+        <div>
+          <div class="meta">— ROI ANALYSIS</div>
+          <h4>Break-even trong <em>17 tháng</em>.</h4>
+        </div>
+        <div class="roi-box">
+          <div class="big">$36K<span style="font-size:16px;opacity:.6;"> /yr</span></div>
+          <div class="small">2 FTE saved × $18K/FTE · chưa tính quality &amp; compliance risk reduction</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-footer">
+    <div class="left">BOC · Q<span>04</span></div>
+    <div class="dots"></div>
+    <div>05 / 09</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ -->
+<!-- SLIDE 6 – Q5: OPTIMIZATION              -->
+<!-- ═══════════════════════════════════════ -->
+<div class="slide">
+  <div class="corner-marks"><span></span></div>
+  <div class="doc-meta">QUESTION 05 OF 07</div>
+  <div class="content">
+    <div class="slide-head">
+      <div class="slide-head-num"><span>05 / Optimization</span>05</div>
+      <div class="slide-head-title">Nên <em>tối ưu chi phí</em> bằng ba chiến lược nào?</div>
+      <div class="slide-head-tag">3 STRATEGIES</div>
+    </div>
+
+    <div class="q5-body">
+      <div class="opt-row a">
+        <div class="opt-rank">i.</div>
+        <div class="opt-name">Smaller self-hosted model<em>Mistral-7B + LoRA fine-tune</em></div>
+        <div class="opt-what">Thay cloud API bằng Mistral-7B fine-tuned trên 500+ docs banking. Chạy trên 1 GPU thay vì cluster lớn. Latency cải thiện 2×.</div>
+        <div class="opt-tradeoff"><strong>Trade-off:</strong> cần 2–3 tuần fine-tuning &amp; validation, yêu cầu 1 ML Engineer. Accuracy out-of-domain có thể thấp hơn.</div>
+        <div class="opt-save"><div class="pct">−60%</div><div class="when now">▸ làm ngay</div></div>
+      </div>
+
+      <div class="opt-row b">
+        <div class="opt-rank">ii.</div>
+        <div class="opt-name">Semantic caching<em>Redis + cosine similarity &gt; 0.92</em></div>
+        <div class="opt-what">65–70% câu hỏi lặp lại từ NV sẽ được cache. P95 latency giảm từ 3s xuống &lt; 200ms cho cached queries. TTL 24h, auto-invalidate.</div>
+        <div class="opt-tradeoff"><strong>Trade-off:</strong> cache invalidation khi policy update phải tự động. Risk stale response nếu miss trigger.</div>
+        <div class="opt-save"><div class="pct">−50%</div><div class="when now">▸ làm ngay</div></div>
+      </div>
+
+      <div class="opt-row c">
+        <div class="opt-rank">iii.</div>
+        <div class="opt-name">Model routing / tiered inference<em>Classifier → small / medium / full</em></div>
+        <div class="opt-what">Tier 1 FAQ → small model (10% cost). Tier 2 reasoning → Mistral-7B (60%). Tier 3 complex → full model hoặc human (30%). 50/35/15 split.</div>
+        <div class="opt-tradeoff"><strong>Trade-off:</strong> cần classifier training + ongoing monitoring. Risk misclassification. Complexity tăng đáng kể.</div>
+        <div class="opt-save"><div class="pct">−40%</div><div class="when">▸ Phase 2</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-footer">
+    <div class="left">BOC · Q<span>05</span></div>
+    <div class="dots"></div>
+    <div>06 / 09</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ -->
+<!-- SLIDE 7 – Q6: RELIABILITY               -->
+<!-- ═══════════════════════════════════════ -->
+<div class="slide">
+  <div class="corner-marks"><span></span></div>
+  <div class="doc-meta">QUESTION 06 OF 07</div>
+  <div class="content">
+    <div class="slide-head">
+      <div class="slide-head-num"><span>06 / Reliability</span>06</div>
+      <div class="slide-head-title">Nếu cần scale, xử lý <em>reliability và vận hành</em> ra sao?</div>
+      <div class="slide-head-tag">SLA + 3 SCENARIOS</div>
+    </div>
+
+    <div class="q6-body">
+      <div class="sla-row">
+        <div class="sla-box">
+          <div class="val">99.9%</div>
+          <div class="lbl"><div class="name">Uptime SLA</div><div class="sub">~8.7 hrs/yr</div></div>
+        </div>
+        <div class="sla-box">
+          <div class="val">&lt;3s</div>
+          <div class="lbl"><div class="name">P95 Latency</div><div class="sub">Chat response</div></div>
+        </div>
+        <div class="sla-box">
+          <div class="val">200</div>
+          <div class="lbl"><div class="name">Req/min peak</div><div class="sub">Throughput</div></div>
+        </div>
+        <div class="sla-box">
+          <div class="val">&lt;30m</div>
+          <div class="lbl"><div class="name">RTO</div><div class="sub">Sau sự cố</div></div>
+        </div>
+      </div>
+
+      <div class="scenarios">
+        <div class="scen a" data-num="i">
+          <div class="scen-title">Traffic tăng đột biến</div>
+          <div class="scen-section"><div class="scen-label">Ngắn hạn</div><div class="scen-text">Rate limit 20 req/min per user. Queue với estimated wait time. Tắt feature tốn compute.</div></div>
+          <div class="scen-section"><div class="scen-label">Dài hạn</div><div class="scen-text">Horizontal scaling khi GPU &gt; 80%. HAProxy LB. Auto-scale theo queue depth.</div></div>
+          <div class="scen-section"><div class="scen-label">Fallback</div><div class="scen-text">Async queue → notify khi hoàn thành</div></div>
+        </div>
+
+        <div class="scen b" data-num="ii">
+          <div class="scen-title">Provider / LLM timeout</div>
+          <div class="scen-section"><div class="scen-label">Ngắn hạn</div><div class="scen-text">Retry 3× exponential backoff (1s, 2s, 4s). Fallback sang cached response. Alert on-call &lt; 30s.</div></div>
+          <div class="scen-section"><div class="scen-label">Dài hạn</div><div class="scen-text">Circuit breaker (5 lỗi → open 60s). Secondary smaller model. SLA alert P95 &gt; 5s.</div></div>
+          <div class="scen-section"><div class="scen-label">Fallback</div><div class="scen-text">Small model → rule-based FAQ → human queue</div></div>
+        </div>
+
+        <div class="scen c" data-num="iii">
+          <div class="scen-title">Response chậm P95 &gt; 5s</div>
+          <div class="scen-section"><div class="scen-label">Ngắn hạn</div><div class="scen-text">Streaming response. Warm-up cache top-100 queries. Tăng GPU batch size.</div></div>
+          <div class="scen-section"><div class="scen-label">Dài hạn</div><div class="scen-text">Semantic cache &gt; 65% hit. Prompt compression (LLMLingua). KV cache optimization.</div></div>
+          <div class="scen-section"><div class="scen-label">Fallback</div><div class="scen-text">Rule-based FAQ cho top-50 câu hỏi phổ biến</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-footer">
+    <div class="left">BOC · Q<span>06</span></div>
+    <div class="dots"></div>
+    <div>07 / 09</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ -->
+<!-- SLIDE 8 – Q7: TRACK PHASE 2             -->
+<!-- ═══════════════════════════════════════ -->
+<div class="slide">
+  <div class="corner-marks"><span></span></div>
+  <div class="doc-meta">QUESTION 07 OF 07</div>
+  <div class="content">
+    <div class="slide-head">
+      <div class="slide-head-num"><span>07 / Phase 2</span>07</div>
+      <div class="slide-head-title">Dự án phù hợp với <em>track nào ở Phase 2?</em></div>
+      <div class="slide-head-tag accent">TRACK A FIRST</div>
+    </div>
+
+    <div class="q7-body">
+      <div class="track-card pick">
+        <div class="track-letter">A</div>
+        <div class="track-label">Track A · Phù hợp nhất</div>
+        <div class="track-name">RAG &amp;<br>Knowledge Mgmt</div>
+        <div class="track-stars">★ ★ ★ ★ ★</div>
+        <div class="track-desc">Nâng cấp RAG pipeline: multi-hop reasoning, knowledge graph cho quy định chồng chéo, semantic chunking theo cấu trúc tài liệu, auto-update khi policy thay đổi.</div>
+        <div class="track-footer"><span>Strength match</span><span>NLP · Vectors</span></div>
+      </div>
+
+      <div class="track-card">
+        <div class="track-letter">C</div>
+        <div class="track-label">Track C · Song song</div>
+        <div class="track-name">Analytics<br>&amp; Insights</div>
+        <div class="track-stars">★ ★ ★ ★</div>
+        <div class="track-desc">Query pattern analysis, knowledge gap detection, compliance risk scoring tự động, benchmarking vs industry. Chạy song song Track A từ tháng 3, không cần đợi.</div>
+        <div class="track-footer"><span>Parallel run</span><span>BI · Data</span></div>
+      </div>
+
+      <div class="track-card">
+        <div class="track-letter">B</div>
+        <div class="track-label">Track B · Sau Track A</div>
+        <div class="track-name">Agentic<br>Workflow</div>
+        <div class="track-stars">★ ★ ★</div>
+        <div class="track-desc">Agent tự điền form KYC từ conversation, tích hợp core banking T24/Flexcube, multi-agent coordination, loan processing automation. Mở sau khi Track A stable.</div>
+        <div class="track-footer"><span>After A stable</span><span>Agents · Integration</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-footer">
+    <div class="left">BOC · Q<span>07</span></div>
+    <div class="dots"></div>
+    <div>08 / 09</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ -->
+<!-- SLIDE 9 – CLOSING                       -->
+<!-- ═══════════════════════════════════════ -->
+<div class="slide closing">
+  <div class="closing-left">
+    <div>
+      <div class="closing-mark"><span class="bar"></span>TÓM TẮT · NEXT STEPS</div>
+      <h2 class="closing-title">Từ Review,<br>đến <em>Go-Live</em><br>trong 8 tuần.</h2>
+      <p class="closing-prose">Bảy câu hỏi đã có đáp án. Còn lại là thực thi: phê duyệt budget, setup infra, chạy POC compliance pilot, và mở Phase 2 với Track A.</p>
+    </div>
+    <div class="closing-meta">
+      <div class="item"><div class="v">$52.5K</div><div class="l">MVP CapEx</div></div>
+      <div class="item"><div class="v">8 wk</div><div class="l">To POC</div></div>
+      <div class="item"><div class="v">17 mo</div><div class="l">Break-even</div></div>
+      <div class="item"><div class="v">99.9%</div><div class="l">SLA target</div></div>
+    </div>
+  </div>
+
+  <div class="closing-right">
+    <div class="closing-right-head">— Timeline</div>
+    <div class="timeline">
+      <div class="timeline-item"><div class="timeline-week">Wk 1–2</div><div class="timeline-action"><strong>Phê duyệt</strong> budget MVP ~$52,500</div></div>
+      <div class="timeline-item"><div class="timeline-week">Wk 3–4</div><div class="timeline-action"><strong>Setup infra</strong>, fine-tune Mistral-7B, ingest documents</div></div>
+      <div class="timeline-item"><div class="timeline-week">Tháng 2</div><div class="timeline-action"><strong>POC 4 tuần</strong> với 20 compliance pilots</div></div>
+      <div class="timeline-item"><div class="timeline-week">Tháng 3</div><div class="timeline-action"><strong>Semantic cache</strong> go-live, Data Governance framework</div></div>
+      <div class="timeline-item"><div class="timeline-week">Tháng 4+</div><div class="timeline-action"><strong>Hire ML Engineer + DevSecOps</strong>, mở Track A Phase 2</div></div>
+    </div>
+  </div>
+  <div class="page-number" style="color: rgba(247,243,234,.5)">09 / <span style="opacity:.4">09</span></div>
+</div>
+
+</body>
+</html>
